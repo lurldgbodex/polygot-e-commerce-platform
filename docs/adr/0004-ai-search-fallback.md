@@ -43,7 +43,7 @@ Option C was ruled out quickly: it only works for queries that have been seen be
 
 ### Mechanism
 
-1. The Next.js server action (or BFF layer) calls the Search service with a **hard timeout of 800ms**. This is chosen to keep total checkout/search latency within the p95 < 1s budget even when fallback path overhead is included.
+1. The Next.js server action (or BFF layer) calls the Search service with a **hard timeout of 800ms**. This is chosen to keep end-to-end search latency within the [p95 < 1s budget](../REQUIREMENTS.md#non-functional-requirements-nfr) even when fallback path overhead is included.
 2. The Search service client wraps the call in a **circuit breaker** with the following configuration:
    - Closed (normal): requests flow to the AI search path.
    - Open (tripped): after 3 consecutive failures or timeouts, the breaker opens. All requests skip the AI path entirely and go directly to fallback for a 30-second cooldown window, avoiding thundering-herd retries against a service that is already struggling.

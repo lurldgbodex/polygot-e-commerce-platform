@@ -29,6 +29,7 @@ Below are deferred features that can be completed after v1.0 developement
 | Requirement          | Target                                                 | Why it matters                                                            |
 | -------------------- | ------------------------------------------------------ | ------------------------------------------------------------------------- |
 | Checkout latency     | p95 < 500ms                                            | Users abandon carts past this                                             |
+| Search latency       | p95 < 1s                                               | End-to-end search, including the fallback path                           |
 | Catalog read latency | p95 < 150ms                                            | High-traffic, read-heavy path                                             |
 | Availability         | 99.9% (=8.7h downtime/yr)                              | Realistic for a learning project and forces one to think about redundancy |
 | Consistency          | Strong for payments, eventual for catalog/search index | Different parts of the system need different guarantees                   |

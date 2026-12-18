@@ -1,4 +1,4 @@
-# ADR 0003: Database-per-service vs shared database
+# ADR 0002: Database-per-service vs shared database
 
 ## Status
 

@@ -218,6 +218,19 @@ The single `parseApiError` function means every API call in the entire Next.js a
 
 ---
 
+## CI error-shape contract test
+
+For each service, use test fixtures to send a request to an unknown route (404),
+submit an invalid value to a validated endpoint (422), and trigger a controlled
+internal error (500). Send a known `x-trace-id` with every request.
+
+For each response, assert the HTTP status and `application/problem+json` media
+type. Parse the body and check that all required fields in the checklist below
+are present, that its `status` matches the HTTP status, and that its `trace_id`
+matches the request header. Assert that the 422 response contains field errors
+and that the 404 and 500 responses use `errors: null`. For the 500 response,
+also assert that no raw exception message or stack trace is exposed.
+
 ## Summary: what every service must do
 
 1. Register a global error handler / exception filter that catches everything.
