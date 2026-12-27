@@ -1,0 +1,99 @@
+name: polyglot-ecommerce
+
+services:
+  catalog-db:
+    image: postgres:17.12-alpine
+    environment:
+      POSTGRES_USER: ${CATALOG_DB_USER:?}
+      POSTGRES_PASSWORD: ${CATALOG_DB_PASSWORD:?}
+      POSTGRES_DB: ${CATALOG_DB_NAME:?}
+    ports:
+      - "127.0.0.1:${CATALOG_DB_PORT:?}:5432"
+    volumes:
+      - catalog-db-data:/var/lib/postgresql/data
+    healthcheck:
+      # Over TCP, so the image's temporary init server (socket only) does not pass.
+      test: ["CMD-SHELL", 'pg_isready -h 127.0.0.1 -U "$${POSTGRES_USER}" -d "$${POSTGRES_DB}"']
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+
+  auth-db:
+    image: postgres:17.12-alpine
+    environment:
+      POSTGRES_USER: ${AUTH_DB_USER:?}
+      POSTGRES_PASSWORD: ${AUTH_DB_PASSWORD:?}
+      POSTGRES_DB: ${AUTH_DB_NAME:?}
+    ports:
+      - "127.0.0.1:${AUTH_DB_PORT:?}:5432"
+    volumes:
+      - auth-db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", 'pg_isready -h 127.0.0.1 -U "$${POSTGRES_USER}" -d "$${POSTGRES_DB}"']
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+
+  orders-db:
+    image: postgres:17.12-alpine
+    environment:
+      POSTGRES_USER: ${ORDERS_DB_USER:?}
+      POSTGRES_PASSWORD: ${ORDERS_DB_PASSWORD:?}
+      POSTGRES_DB: ${ORDERS_DB_NAME:?}
+    ports:
+      - "127.0.0.1:${ORDERS_DB_PORT:?}:5432"
+    volumes:
+      - orders-db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", 'pg_isready -h 127.0.0.1 -U "$${POSTGRES_USER}" -d "$${POSTGRES_DB}"']
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+
+  search-db:
+    image: pgvector/pgvector:1.0.0-pg17
+    environment:
+      POSTGRES_USER: ${SEARCH_DB_USER:?}
+      POSTGRES_PASSWORD: ${SEARCH_DB_PASSWORD:?}
+      POSTGRES_DB: ${SEARCH_DB_NAME:?}
+    ports:
+      - "127.0.0.1:${SEARCH_DB_PORT:?}:5432"
+    volumes:
+      - search-db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", 'pg_isready -h 127.0.0.1 -U "$${POSTGRES_USER}" -d "$${POSTGRES_DB}"']
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+
+  localstack:
+    # Pinned: later LocalStack images need an account auth token.
+    image: localstack/localstack:4.14.0
+    environment:
+      SERVICES: sns,sqs
+      # Fixed, so an AWS_REGION exported in your shell cannot move the topic.
+      AWS_DEFAULT_REGION: us-east-1
+    ports:
+      - "127.0.0.1:${LOCALSTACK_PORT:?}:4566"
+    volumes:
+      - ./infra/localstack/init-topics.sh:/etc/localstack/init/ready.d/init-topics.sh:ro
+    # The image declares a volume here; tmpfs stops each restart leaving one behind.
+    tmpfs:
+      - /var/lib/localstack
+    healthcheck:
+      # Healthy only once the init script has created the topic.
+      test: ["CMD-SHELL", 'awslocal sns get-topic-attributes --topic-arn "arn:aws:sns:$${AWS_DEFAULT_REGION}:000000000000:catalog-events"']
+      interval: 5s
+      timeout: 10s
+      retries: 20
+      start_period: 15s
+
+volumes:
+  catalog-db-data:
+  auth-db-data:
+  orders-db-data:
+  search-db-data:
