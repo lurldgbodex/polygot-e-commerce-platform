@@ -81,6 +81,9 @@ services:
       - "127.0.0.1:${LOCALSTACK_PORT:?}:4566"
     volumes:
       - ./infra/localstack/init-topics.sh:/etc/localstack/init/ready.d/init-topics.sh:ro
+    # The image declares a volume here; tmpfs stops each restart leaving one behind.
+    tmpfs:
+      - /var/lib/localstack
     healthcheck:
       # Healthy only once the init script has created the topic.
       test: ["CMD-SHELL", 'awslocal sns get-topic-attributes --topic-arn "arn:aws:sns:$${AWS_DEFAULT_REGION}:000000000000:catalog-events"']
