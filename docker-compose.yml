@@ -75,7 +75,8 @@ services:
     image: localstack/localstack:4.14.0
     environment:
       SERVICES: sns,sqs
-      AWS_DEFAULT_REGION: ${AWS_REGION:?}
+      # Fixed, so an AWS_REGION exported in your shell cannot move the topic.
+      AWS_DEFAULT_REGION: us-east-1
     ports:
       - "127.0.0.1:${LOCALSTACK_PORT:?}:4566"
     volumes:
