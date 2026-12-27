@@ -27,7 +27,7 @@ The design is a monorepo with a Next.js web app behind an API gateway, and four 
 |---|---|
 | `make up` | Creates `.env` from `.env.example` if it is missing, starts everything and waits until it is healthy |
 | `make logs` | Follows the logs |
-| `make down` | Stops and removes the containers, keeping the data |
+| `make down` | Stops and removes the containers. Database data is kept; SNS and SQS state is not |
 
 `make up` never overwrites an existing `.env`. If `.env.example` gains a variable, add it to your `.env` yourself.
 
